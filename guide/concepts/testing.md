@@ -1,12 +1,12 @@
 # 测试
 
-模板带 Vitest 和 [vitest-environment-uniapp](https://github.com/uni-helper/vitest-environment-uniapp)，测试跑在小程序运行时里，通过 [uni-app 自动化测试](https://uniapp.dcloud.net.cn/worktile/auto/quick-start.html) 的 `program` 对象操作页面。
+模板带有 Vitest 和 [vitest-environment-uniapp](https://github.com/uni-helper/vitest-environment-uniapp)。测试运行在小程序运行时中。测试通过 [uni-app 自动化测试](https://uniapp.dcloud.net.cn/worktile/auto/quick-start.html) 的 `program` 对象操作页面。
 
 ## 命令
 
 ```bash
 pnpm test        # vitest，watch 模式
-pnpm test --run  # 跑一次就退出
+pnpm test --run  # 运行一次后退出
 ```
 
 ## 前提
@@ -14,15 +14,15 @@ pnpm test --run  # 跑一次就退出
 测试依赖微信开发者工具。运行前必须：
 
 1. 安装微信开发者工具。
-2. 在开发者工具的设置里打开服务端口，自动化的 HTTP 端口要能连上。
+2. 在开发者工具的设置中打开服务端口。自动化 HTTP 端口必须可以连接。
 
-端口没开时，Vitest 在初始化环境阶段就失败：
+端口未打开时，Vitest 在初始化测试环境时失败：
 
 ```text
 测试环境初始化失败 Error: Failed to launch Wechat web devTools , please make sure http port is open
 ```
 
-这条命令和构建、类型检查是两回事：CI 目前只跑 `lint`、`typecheck` 和三个平台的 `build`，不跑测试。
+CI 不执行测试。CI 只运行 `lint`、`typecheck` 和三个平台的 `build`。
 
 ## 配置
 
@@ -44,12 +44,12 @@ export default defineConfig({
 })
 ```
 
-- `environment: 'uniapp'` 指向 `vitest-environment-uniapp` 提供的测试环境。
-- `platform` 是测试的平台，模板里是微信小程序。
-- `projectPath` 是小程序项目目录，`port` 是自动化和开发者工具通信的端口。
+- `environment: 'uniapp'` 使用 `vitest-environment-uniapp` 提供的测试环境。
+- `platform` 是测试平台。模板使用微信小程序。
+- `projectPath` 是小程序项目目录。`port` 是自动化和开发者工具通信的端口。
 
 ::: tip
-`program`、`Page`、`Element` 的类型来自 `vitest-environment-uniapp/types`，模板已经写进 `tsconfig.json` 的 `types` 数组，所以测试文件里不用额外声明。
+`program`、`Page` 和 `Element` 的类型来自 `vitest-environment-uniapp/types`。模板已经把它们写入 `tsconfig.json` 的 `types` 数组。测试文件不需要额外声明。
 :::
 
 ## 写测试
@@ -73,16 +73,16 @@ describe('test title', () => {
 })
 ```
 
-`program` 是小程序端的控制对象，负责跳转、取页面；`page` 是当前页面，负责查元素。常用的几个方法：
+`program` 是小程序端的控制对象。它负责跳转和获取页面。`page` 是当前页面对象，负责查找元素。常用方法如下：
 
 | 方法 | 作用 |
 | --- | --- |
-| `program.currentPage()` | 取当前页面 |
-| `program.navigateTo(url)` | 跳页并返回新页面 |
+| `program.currentPage()` | 获取当前页面 |
+| `program.navigateTo(url)` | 跳转页面并返回新页面 |
 | `program.callUniMethod(name, ...args)` | 调用 `uni` 上的方法 |
 | `program.mockUniMethod(name, result)` | 替换 `uni` 方法的返回结果 |
-| `page.waitFor(ms \| selector)` | 等时间或等元素出现 |
-| `page.$(selector)` / `page.$$(selector)` | 取一个或多个元素 |
-| `el.text()` / `el.property(name)` / `el.tap()` | 读文本、读属性、点击元素 |
+| `page.waitFor(ms \| selector)` | 等待时间结束或元素出现 |
+| `page.$(selector)` / `page.$$(selector)` | 获取一个或多个元素 |
+| `el.text()` / `el.property(name)` / `el.tap()` | 读取文本、读取属性或点击元素 |
 
-这份列表是 uni-app 自动化测试接口的一部分，完整列表见 [uni-app 文档](https://uniapp.dcloud.net.cn/worktile/auto/api.html)。
+这是一部分接口。完整列表见 [uni-app 文档](https://uniapp.dcloud.net.cn/worktile/auto/api.html)。

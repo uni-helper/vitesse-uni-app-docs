@@ -1,22 +1,22 @@
 # 按平台开发
 
-同一份代码要在多个平台上跑，差异只能写在少数几处。模板提供四种分流方式：按文件名拆代码、按属性拆模板、按前缀拆样式、按平台合并页面配置。
+同一份代码要在多个平台上运行。平台差异只能写在少数几处。模板提供四种分流方式：按文件名拆代码、按属性拆模板、按前缀拆样式、按平台合并页面配置。
 
 ## 平台文件
 
-[`@uni-helper/vite-plugin-uni-platform`](https://github.com/uni-helper/vite-plugin-uni-platform) 按文件名分流：带平台后缀的文件只在对应平台参与构建，导入时不写后缀。
+[`@uni-helper/vite-plugin-uni-platform`](https://github.com/uni-helper/vite-plugin-uni-platform) 按文件名分流。带平台后缀的文件只在对应平台参与构建。导入时不写后缀。
 
 ```text
-src/platform/greeting.ts           # 基础实现，其它平台都用它
-src/platform/greeting.h5.ts        # 只在 H5 构建里生效
-src/platform/greeting.mp-weixin.ts # 只在微信小程序构建里生效
+src/platform/greeting.ts           # 基础实现，其他平台使用它
+src/platform/greeting.h5.ts        # 只在 H5 构建中生效
+src/platform/greeting.mp-weixin.ts # 只在微信小程序构建中生效
 ```
 
 ```ts
 import { greeting } from '@/platform/greeting'
 ```
 
-| 平台 | 实际读到的文件 |
+| 平台 | 实际读取的文件 |
 | --- | --- |
 | `h5` | `greeting.h5.ts` |
 | `mp-weixin` | `greeting.mp-weixin.ts` |
@@ -24,20 +24,21 @@ import { greeting } from '@/platform/greeting'
 
 规则：
 
-- 平台后缀加在文件名最后一个点之前。`pages/v1.2/detail.h5.vue` 算 H5 文件，目录名里的点不算。
-- 平台文件内容整个替换基础文件，两份不会合并。
-- 建议至少留一份基础实现。只有平台文件、没有基础文件时，切到没有对应文件的平台构建会报错，报错信息里带「缺少基础实现」。
-- 插件只替换路径，不改文件内容，所以 `.vue`、`.ts`、`.scss` 都能这样写。
+- 平台后缀加在文件名最后一个点之前。`pages/v1.2/detail.h5.vue` 是 H5 文件。目录名中的点不算后缀。
+- 平台文件整个替换基础文件。两个文件的内容不会合并。
+- 建议至少保留一份基础实现。只有平台文件而没有基础实现时，切到没有对应文件的平台构建会报错。错误信息包含「缺少基础实现」。
+- 插件只替换路径，不改写文件内容。因此 `.vue`、`.uvue`、`.ts`、`.scss` 和平台资产文件都能这样使用。
+- 带 `?raw`、`?url` 等查询参数的导入和资产文件也会选择平台文件。
 
-页面也能分流。`src/pages/index.h5.vue` 只在 H5 构建里生效，路由仍然是 `/pages/index`：`vite-plugin-uni-pages` 按插件名认出 platform 插件，自己过滤其它平台的页面并剥掉后缀。
+页面也能分流。`src/pages/index.h5.vue` 只在 H5 构建中生效，路由仍然是 `/pages/index`。`vite-plugin-uni-pages` 按插件名识别 `vite-plugin-uni-platform`。它自己过滤其他平台的页面，并去掉平台后缀。
 
 ::: tip
-磁盘上没有基础文件时，`tsc` 找不到 `@/platform/greeting`。给类型检查补一个声明即可，写法见[插件文档](https://github.com/uni-helper/vite-plugin-uni-platform#用-typescript-检查没有实体文件的导入)。
+磁盘上没有基础文件时，`tsc` 找不到 `@/platform/greeting`。给类型检查添加一个声明即可。写法见[插件文档](https://github.com/uni-helper/vite-plugin-uni-platform#用-typescript-检查没有实体文件的导入)。
 :::
 
 ## 平台修饰符
 
-[`@uni-helper/vite-plugin-uni-platform-modifier`](https://github.com/uni-helper/vite-plugin-uni-platform-modifier) 让同一个属性按平台写多份，编译时只留当前平台那一份。
+[`@uni-helper/vite-plugin-uni-platform-modifier`](https://github.com/uni-helper/vite-plugin-uni-platform-modifier) 让同一个属性按平台写多份取值。编译时只保留当前平台的那一份。
 
 ```html
 <view
@@ -50,17 +51,18 @@ import { greeting } from '@/platform/greeting'
 <text v-text="'默认'" v-text.h5.mp-weixin="'H5 和小程序'" />
 ```
 
-- 一个修饰符可以写多个平台，用点分隔，按「或」匹配。
-- 命中的那份会整个替换默认值，不会和默认值合并。所以公共样式要在每份里写全，模板里 `src/pages/index.vue` 就是重复写了公共 class。
-- 没有平台命中时保留默认值。
-- 同一属性命中多个当前平台修饰符时，用第一个，并在构建时输出警告。
-- `h5` 和 `web` 视为同一个平台，写任意一个都生效。
+- 一个修饰符可以写多个平台，用点分隔。多个平台按「或」匹配。
+- 命中的取值整个替换默认值，不与默认值合并。公共样式要在每份取值中写全。模板的 `src/pages/index.vue` 因此重复写了公共 class。
+- 没有平台命中时，保留默认值。
+- 同一属性命中多个当前平台修饰符时，使用第一个，并在构建时输出警告。
+- `h5` 和 `web` 表示同一个平台。写任意一个都生效。
+- 插件处理 `.vue`、`.nvue` 和 `.uvue` 文件。它不改写 `<script>` 和 `<style>` 的内容。
 
-可用平台名来自 `@uni-helper/uni-env` 的 `builtInPlatforms`，常见值：`h5`、`web`、`app`、`app-android`、`app-ios`、`mp-weixin`、`mp-alipay`、`mp-toutiao`、`mp-baidu`、`mp-qq`、`mp-xhs`。
+可用平台名来自 `@uni-helper/uni-env` 的 `builtInPlatforms`。常见值有 `h5`、`web`、`app`、`app-android`、`app-ios`、`mp-weixin`、`mp-alipay`、`mp-toutiao`、`mp-baidu`、`mp-qq`、`mp-xhs`。
 
 ## 样式里的平台变体
 
-`@uni-helper/unocss-preset-uni` 提供了平台前缀，只在对应平台产出 CSS：
+`@uni-helper/unocss-preset-uni` 提供平台前缀。前缀只在对应平台生成 CSS：
 
 ```html
 <view class="uni-h5:mx-auto" />
@@ -70,16 +72,16 @@ import { greeting } from '@/platform/greeting'
 <view class="uni-mp-alipay:mx-auto" />
 ```
 
-前缀不能省。编辑器里的 UnoCSS 插件不经过 uni-app 构建，拿不到当前平台，会剥掉所有平台前缀让补全和悬浮提示正常工作；这类类名最终是否出现在产物里，仍然由构建平台决定。详见[样式](../../getting-started/styling)。
+前缀不能省略。编辑器中的 UnoCSS 插件不经过 uni-app 构建，读不到当前平台。它会剥掉所有平台前缀，让补全和悬浮提示正常工作。构建平台决定类名是否进入产物。也可以用方括号写法直接写平台名，例如 `uni-[mp-weixin]:mx-auto`。详见[样式](../../getting-started/styling)。
 
 ## 页面配置按平台合并
 
-`definePage` 支持函数写法，用 `define()` 链式合并平台配置，条件在扫描阶段就算成普通对象：
+`definePage` 支持函数写法。`define()` 提供链式合并平台配置。条件在扫描阶段解析为普通对象：
 
 ```vue
 <!-- src/pages/index.vue -->
 <script setup lang="ts">
-definePage(({ define }) =>
+definePage(({ platform, define }) =>
   define({
     type: 'home',
     style: { navigationBarTitleText: '首页' },
@@ -90,16 +92,20 @@ definePage(({ define }) =>
 </script>
 ```
 
-- `.ifdef(platforms, partial)` 只在列出的平台合并配置。
+- `define(base)` 定义所有平台共享的配置。
+- `.ifdef(platforms, partial)` 只在列出的平台合并配置。平台参数可以是字符串或数组。
 - `.ifndef(platforms, partial)` 在列出的平台之外合并配置。
-- 直接返回 `null` 时，这个页面不会出现在当前平台的 `pages.json` 里。
+- 匹配的配置按声明顺序深度合并。对象递归合并，数组和原始值直接替换。
+- `h5` 和 `web` 是同一平台的别名。
+- 函数直接返回 `null` 时，当前平台不注册这个页面。
+- 函数参数中的 `platform` 是当前构建平台名，例如 `'mp-weixin'` 或 `'h5'`。
 
 ## 怎么选
 
-| 要拆分的东西 | 用哪种写法 |
+| 要拆分的内容 | 使用方式 |
 | --- | --- |
 | 整个模块或整个页面的实现 | 平台文件 |
-| 模板里一个属性、事件或指令 | 平台修饰符 |
+| 模板中的一个属性、事件或指令 | 平台修饰符 |
 | 一个 class 的样式 | UnoCSS 平台变体或平台修饰符 |
 | 页面标题、导航栏颜色等页面配置 | `definePage` 的 `ifdef` / `ifndef` |
 | 少量语句的执行条件 | uni-app 的 `#ifdef` 条件编译注释 |

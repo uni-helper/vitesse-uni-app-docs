@@ -1,18 +1,20 @@
 # 状态管理
 
-得益于组合式方法（Composition API），管理状态非常简单。
+组合式 API（Composition API）可以管理状态。简单状态直接使用 `ref` 或 `reactive`。需要完整的状态管理能力时，使用 Pinia。
 
 ## Pinia
 
-[Pinia](https://pinia.vuejs.org/zh/) 是 `Vue` 官方推荐的状态管理库。
+[Pinia](https://pinia.vuejs.org/zh/) 是 `Vue` 官方推荐的状态管理库。模板没有安装 Pinia。
+
+模板使用 Vue 3.4。Pinia 2.3 及更新版本和 Pinia 3 要求 Vue 3.5。请安装 `pinia@2.0.36`：
 
 ```shell
 pnpm install pinia@2.0.36
 ```
 
-安装后做基本设置。注意保留 `main.ts` 里注册路由中间件守卫的两行，否则中间件不会执行。
+安装后注册 Pinia。注意保留 `main.ts` 中注册路由中间件守卫的两行。没有这两行，中间件不会执行。
 
-:::code-group
+::: code-group
 
 ```ts [src/main.ts]
 import { createNavigationGuardPlugin } from '@uni-helper/vite-plugin-uni-middleware/runtime'
@@ -60,12 +62,12 @@ counterStore.count // 1
 :::
 
 ::: warning
-你可以在 [dcloudio/uni-app#4350](https://github.com/dcloudio/uni-app/issues/4350) 了解为什么要固定 pinia 版本号。
+版本限制的原因见 [dcloudio/uni-app#4350](https://github.com/dcloudio/uni-app/issues/4350)。
 :::
 
 ## 简单状态管理
 
-你可以直接用 `Vue` 提供的 `ref` 或 `reactive` 做简单状态管理。
+你可以直接使用 `Vue` 提供的 `ref` 或 `reactive` 管理简单状态。
 
 ### ref
 
@@ -139,16 +141,16 @@ import { countStore } from '@/stores/count'
 :::
 
 ::: tip
-以上例子修改自 Vue 文档的 [用响应式 API 做简单状态管理](https://cn.vuejs.org/guide/scaling-up/state-management.html#simple-state-management-with-reactivity-api)。
+这些例子修改自 Vue 文档的 [用响应式 API 做简单状态管理](https://cn.vuejs.org/guide/scaling-up/state-management.html#simple-state-management-with-reactivity-api)。
 :::
 
 ## VueUse
 
-也可以用 VueUse 的 `createGlobalState` 管理全局状态，配合 `useStorage` 做数据持久。
+你也可以用 VueUse 的 `createGlobalState` 管理全局状态，并用 `useStorage` 持久化数据。
 
-`useStorage` 默认用 `localStorage`。小程序里没有这个对象，想真正持久化就要传一个基于 `uni` 存储 API 的适配器。
+`useStorage` 默认使用 `localStorage`。小程序中没有这个对象。要真正持久化数据，传入一个基于 `uni` 存储 API 的适配器。
 
-:::code-group
+::: code-group
 
 ```ts [src/utils/uni-storage.ts]
 export const uniStorage = {
@@ -190,5 +192,5 @@ export const useAuth = createGlobalState(() => {
 :::
 
 ::: tip
-VueUse 在小程序端需要 `TransitionGroup` 的 polyfill。模板已经装了 `vite-plugin-uni-polyfill` 处理它，不要删掉。
+VueUse 在小程序端需要 `TransitionGroup` 的 polyfill。模板已经安装 `vite-plugin-uni-polyfill` 来补齐这个 API。不要删除它。没有这个插件，部分 VueUse 组合式函数会在小程序构建时失败。
 :::

@@ -19,27 +19,27 @@ hero:
 
 features:
   - title: 就是快
-    details: Vite 驱动，pnpm 管理依赖，全程 ESM
+    details: Vite 构建，pnpm 管理依赖，全程 ESM
     icon: ⚡️
     link: "https://vite.dev"
     linkText: "查看 Vite"
   - title: 基于文件的路由
-    details: 无需维护 pages.json，页面配置写在 definePage 里
+    details: 不用维护 pages.json。页面配置写在 definePage 里
     icon: 🗂
     link: "https://github.com/uni-helper/vite-plugin-uni-pages"
     linkText: "查看 uni-pages 插件"
   - title: 布局系统
-    details: 类 Nuxt 的布局，页面用 definePage 切换
+    details: 类 Nuxt 的布局。页面用 definePage 切换布局
     icon: 📑
     link: "https://github.com/uni-helper/vite-plugin-uni-layouts"
     linkText: "查看 uni-layouts 插件"
   - title: 路由中间件
-    details: 跳转前做登录校验、权限判断和埋点
+    details: 在跳转前执行登录校验、权限判断和埋点
     icon: 🛡
     link: "https://github.com/uni-helper/vite-plugin-uni-middleware"
     linkText: "查看 uni-middleware 插件"
   - title: 按平台开发
-    details: 平台文件、属性修饰符、样式前缀三种分流方式
+    details: 平台文件、平台修饰符、UnoCSS 平台变体和页面配置合并
     icon: 🧩
     link: "https://github.com/uni-helper/vite-plugin-uni-platform"
     linkText: "查看 uni-platform 插件"
@@ -54,7 +54,7 @@ features:
     link: "https://icones.js.org/"
     linkText: "查看 Icones"
   - title: 类型安全
-    details: TypeScript 加 uni-app 组件类型，vue-tsc 检查
+    details: TypeScript 加 uni-app 组件类型，用 vue-tsc 检查
     icon: 🦾
     link: "https://github.com/uni-helper/uni-typed"
     linkText: "查看 uni-types"
